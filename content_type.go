@@ -44,7 +44,9 @@ func GetContentType(s string) ContentType {
 	}
 }
 
-// SetContentType is a middleware that forces response Content-Type.
+// SetContentType sets the content type used by both DefaultDecoder and
+// DefaultResponder. It overrides the request Content-Type for decoding and
+// the Accept header for choosing the response format.
 func SetContentType(contentType ContentType) func(next http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		fn := func(w http.ResponseWriter, r *http.Request) {

@@ -69,16 +69,18 @@ func GetAcceptedContentType(r *http.Request) ContentType {
 		return contentType
 	}
 
-	var contentType ContentType
-
-	// Parse request Accept header.
-	fields := strings.Split(r.Header.Get("Accept"), ",")
-	if len(fields) > 0 {
-		contentType = GetContentType(strings.TrimSpace(fields[0]))
+	// Accept is a list across all field lines. Ignore empty entries before
+	// choosing the first media type.
+	for _, value := range r.Header.Values("Accept") {
+		value = strings.TrimLeft(value, ", \t")
+		if value == "" {
+			continue
+		}
+		if contentType := GetContentType(strings.SplitN(value, ",", 2)[0]); contentType != ContentTypeUnknown {
+			return contentType
+		}
+		break
 	}
 
-	if contentType == ContentTypeUnknown {
-		contentType = ContentTypePlainText
-	}
-	return contentType
+	return ContentTypePlainText
 }

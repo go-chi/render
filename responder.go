@@ -154,6 +154,9 @@ func channelEventStream(w http.ResponseWriter, r *http.Request, v interface{}) {
 	}
 
 	w.WriteHeader(http.StatusOK)
+	if f, ok := w.(http.Flusher); ok {
+		f.Flush()
+	}
 
 	ctx := r.Context()
 	for {
